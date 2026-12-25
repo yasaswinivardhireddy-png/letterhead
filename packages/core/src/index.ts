@@ -1,5 +1,6 @@
 import { AE } from "./countries/ae.ts";
 import { DE } from "./countries/de.ts";
+import { FR } from "./countries/fr.ts";
 import { GB } from "./countries/gb.ts";
 import { IN } from "./countries/in.ts";
 import { US } from "./countries/us.ts";
@@ -7,7 +8,7 @@ import { type CountryRules, type FieldRule, text } from "./rules.ts";
 
 export * from "./rules.ts";
 
-export const COUNTRIES: Record<string, CountryRules> = { AE, DE, GB, IN, US };
+export const COUNTRIES: Record<string, CountryRules> = { AE, DE, FR, GB, IN, US };
 
 export function rulesFor(country: string): CountryRules {
   const rules = COUNTRIES[country];

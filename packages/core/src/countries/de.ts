@@ -12,6 +12,6 @@ export const DE: CountryRules = {
     text("city", "field.city", "Berlin", { autocomplete: "address-level2" }),
     identifier("postalCode", "field.postalCode", "10119", /^\d{5}$/, undefined, { autocomplete: "postal-code", numeric: true }),
   ],
-  // https://www.swift.com/standards/data-standards/iban-international-bank-account-number
+  // https://www.swift.com/sites/default/files/files/iban-registry_4.pdf
   bank: [identifier("iban", "field.iban", "DE89 3704 0044 0532 0130 00", /^DE\d{20}$/, isIban)],
 };

@@ -5,7 +5,7 @@
 ## Goals
 
 Merchants open these pages rarely, and when they do it matters: a wrong bank account means no money, a wrong legal name
-means trouble with an authority. Several teams change these pages, for five countries with different rules. So:
+means trouble with an authority. Several teams change these pages, for countries with different rules. So:
 
 1. **A change is applied exactly as the merchant meant it, once.** Not twice after a retry, not over a colleague's edit.
 2. **Teams release on their own**, and a broken release does not become the merchant's problem.

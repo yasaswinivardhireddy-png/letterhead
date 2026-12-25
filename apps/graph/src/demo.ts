@@ -6,12 +6,12 @@ import { type Keyring, encrypt } from "./secrets.ts";
 import { codeAt, currentStep } from "./totp.ts";
 
 const PEOPLE: Record<string, [string, string, string]> = {
-  AE: ["Mariam Al Suwaidi", "Yusuf Rahman", "Layla Haddad"], DE: ["Jonas Becker", "Mira Vogel", "Emre Kaya"], GB: ["Olivia Grant", "Sam Patel", "Noah Reid"],
-  IN: ["Asha Rao", "Vikram Shetty", "Neha Kulkarni"], US: ["Maria Lopez", "Ben Carter", "Grace Kim"],
+  AE: ["Mariam Al Suwaidi", "Yusuf Rahman", "Layla Haddad"], DE: ["Jonas Becker", "Mira Vogel", "Emre Kaya"], FR: ["Camille Laurent", "Hugo Moreau", "Inès Benali"],
+  GB: ["Olivia Grant", "Sam Patel", "Noah Reid"], IN: ["Asha Rao", "Vikram Shetty", "Neha Kulkarni"], US: ["Maria Lopez", "Ben Carter", "Grace Kim"],
 };
 const BUSINESS: Record<string, [string, string]> = {
-  AE: ["Marina Perfumes LLC", "Marina Perfumes"], DE: ["Becker Fahrräder GmbH", "Becker Bikes"], GB: ["Grant & Reid Bakery Ltd", "Grant & Reid"],
-  IN: ["Chai Point Private Limited", "Chai Point"], US: ["Lopez Ceramics LLC", "Lopez Ceramics"],
+  AE: ["Marina Perfumes LLC", "Marina Perfumes"], DE: ["Becker Fahrräder GmbH", "Becker Bikes"], FR: ["Savonnerie des Trois Lunes SARL", "Savonnerie des Trois Lunes"],
+  GB: ["Grant & Reid Bakery Ltd", "Grant & Reid"], IN: ["Chai Point Private Limited", "Chai Point"], US: ["Lopez Ceramics LLC", "Lopez Ceramics"],
 };
 const ROLES = ["OWNER", "FINANCE", "VIEWER"] as const;
 

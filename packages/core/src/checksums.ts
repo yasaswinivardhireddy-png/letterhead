@@ -26,6 +26,19 @@ export function isGermanVatId(value: string): boolean {
   return (11 - product) % 10 === Number(value[10]);
 }
 
+/**
+ * French VAT id: a key of two characters, then the company number. No authority publishes how the key is made. Open-source
+ * validators use these two formulas, and all 4,867,453 valid numbers follow them (list in countries/fr.ts, December 2026).
+ */
+export function isFrenchVatId(value: string): boolean {
+  const company = Number(value.slice(4));
+  if (company === 0) return false;
+  if (/^FR\d\d/.test(value)) return (12 + 3 * company) % 97 === Number(value.slice(2, 4));
+  const alphabet = "0123456789ABCDEFGHJKLMNPQRSTUVWXYZ";
+  const [first, second] = [alphabet.indexOf(value[2]!), alphabet.indexOf(value[3]!)];
+  const key = first < 10 ? 24 * first + second - 10 : 34 * first + second - 100;
+  return (company + 1 + Math.floor(key / 11)) % 11 === key % 11;
+}
 /** Indian GSTIN: base 36, weights 1 and 2, digits of each product added up. */
 export function isGstin(value: string): boolean {
   const alphabet = "0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ";

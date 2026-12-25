@@ -39,6 +39,7 @@
   "field.postalCode.IN": "पिन कोड",
   "field.taxId.AE": "कर पंजीकरण संख्या (TRN)",
   "field.taxId.DE": "वैट पहचान संख्या",
+  "field.taxId.FR": "वैट पहचान संख्या (TVA)",
   "field.taxId.GB": "कंपनी संख्या",
   "field.taxId.IN": "जीएसटी नंबर (GSTIN)",
   "field.taxId.US": "नियोक्ता पहचान संख्या (EIN)",

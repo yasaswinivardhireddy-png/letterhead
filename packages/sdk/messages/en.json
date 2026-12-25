@@ -39,6 +39,7 @@
   "field.postalCode.IN": "PIN code",
   "field.taxId.AE": "Tax Registration Number (TRN)",
   "field.taxId.DE": "VAT identification number",
+  "field.taxId.FR": "VAT identification number (TVA)",
   "field.taxId.GB": "Company number",
   "field.taxId.IN": "Goods and services tax number (GSTIN)",
   "field.taxId.US": "Employer Identification Number (EIN)",

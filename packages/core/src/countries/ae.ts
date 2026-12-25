@@ -13,6 +13,6 @@ export const AE: CountryRules = {
     text("city", "field.city", "Dubai Marina", { autocomplete: "address-level2" }),
     text("region", "field.region.AE", "Dubai", { autocomplete: "address-level1" }),
   ],
-  // https://www.swift.com/standards/data-standards/iban-international-bank-account-number
+  // https://www.swift.com/sites/default/files/files/iban-registry_4.pdf
   bank: [identifier("iban", "field.iban", "AE07 0331 2345 6789 0123 456", /^AE\d{21}$/, isIban)],
 };

@@ -39,6 +39,7 @@
   "field.postalCode.IN": "PIN-Code",
   "field.taxId.AE": "Steuerregistrierungsnummer (TRN)",
   "field.taxId.DE": "Umsatzsteuer-Identifikationsnummer",
+  "field.taxId.FR": "Umsatzsteuer-Identifikationsnummer (TVA)",
   "field.taxId.GB": "Handelsregisternummer",
   "field.taxId.IN": "Waren- und Dienstleistungssteuernummer (GSTIN)",
   "field.taxId.US": "Arbeitgeber-Identifikationsnummer (EIN)",

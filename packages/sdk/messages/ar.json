@@ -39,6 +39,7 @@
   "field.postalCode.IN": "الرمز البريدي (PIN)",
   "field.taxId.AE": "رقم التسجيل الضريبي (TRN)",
   "field.taxId.DE": "رقم تعريف ضريبة القيمة المضافة",
+  "field.taxId.FR": "رقم تعريف ضريبة القيمة المضافة (TVA)",
   "field.taxId.GB": "رقم الشركة",
   "field.taxId.IN": "رقم ضريبة السلع والخدمات (GSTIN)",
   "field.taxId.US": "رقم تعريف صاحب العمل (EIN)",
