@@ -15,32 +15,33 @@ const budgets = JSON.parse(readFileSync("bench/budgets.json", "utf8")) as Record
 const PAGES = [["en/settings/profile", "in-owner"], ["en/settings/payouts", "in-owner"], ["ar/settings/profile", "ae-owner"]] as const;
 const median = (values: number[]): number => percentile(values, 0.5);
 
-/** On a busy machine a trace can come out incomplete. Then the run says nothing and is repeated. */
-async function complete(measure: () => ReturnType<typeof lighthouse>): Promise<NonNullable<Awaited<ReturnType<typeof lighthouse>>>["lhr"]> {
-  for (let attempt = 0; attempt < 5; attempt++) {
-    const lhr = (await measure())?.lhr;
-    if (lhr && Object.values(lhr.categories).every((category) => category.score !== null)) return lhr;
+/** A new browser every time: Lighthouse can fail to empty the cache, and then measures a second visit without saying so. */
+async function visit(url: string, cookie: string): Promise<NonNullable<Awaited<ReturnType<typeof lighthouse>>>["lhr"]> {
+  for (let attempt = 0; attempt < 8; attempt++) {
+    const browser = await launch({ chromeFlags: ["--headless=new", "--no-sandbox"] });
+    try {
+      const lhr = (await lighthouse(url, { port: browser.port, logLevel: "error", output: "json", extraHeaders: { cookie }, onlyCategories: ["performance", "accessibility", "best-practices"] }))?.lhr;
+      // On a busy machine a trace can come out incomplete. Then the run says nothing and is repeated.
+      if (lhr && Object.values(lhr.categories).every((category) => category.score !== null)) return lhr;
+    } finally { browser.kill(); }
   }
   throw new Error("Lighthouse did not get a complete result");
 }
 
 async function audit(path: string, user: string): Promise<Record<string, number>> {
   const cookie = await signIn(user);
-  const browser = await launch({ chromeFlags: ["--headless=new", "--no-sandbox"] });
-  try {
-    const results: Record<string, number>[] = [];
-    for (let i = 0; i < runs; i++) {
-      const { categories, audits } = await complete(() => lighthouse(`${BASE}/${path}`, { port: browser.port, logLevel: "error", output: "json", extraHeaders: { cookie }, onlyCategories: ["performance", "accessibility", "best-practices"] }));
-      const { items: files } = audits["network-requests"]!.details as unknown as { items: { resourceType: string; transferSize: number }[] };
-      results.push({
-        performance: Math.round(categories.performance!.score! * 100), accessibility: Math.round(categories.accessibility!.score! * 100), bestPractices: Math.round(categories["best-practices"]!.score! * 100),
-        firstPaint_ms: Math.round(audits["first-contentful-paint"]!.numericValue!), largestPaint_ms: Math.round(audits["largest-contentful-paint"]!.numericValue!),
-        blocked_ms: Math.round(audits["total-blocking-time"]!.numericValue!), layoutShift: Number(audits["cumulative-layout-shift"]!.numericValue!.toFixed(3)),
-        script_kB: Math.round(files.filter((f) => f.resourceType === "Script").reduce((sum, f) => sum + f.transferSize, 0) / 1000), total_kB: Math.round(files.reduce((sum, f) => sum + f.transferSize, 0) / 1000),
-      });
-    }
-    return Object.fromEntries(Object.keys(results[0]!).map((key) => [key, median(results.map((r) => r[key]!))]));
-  } finally { browser.kill(); }
+  const results: Record<string, number>[] = [];
+  for (let i = 0; i < runs; i++) {
+    const { categories, audits } = await visit(`${BASE}/${path}`, cookie);
+    const { items: files } = audits["network-requests"]!.details as unknown as { items: { resourceType: string; transferSize: number }[] };
+    results.push({
+      performance: Math.round(categories.performance!.score! * 100), accessibility: Math.round(categories.accessibility!.score! * 100), bestPractices: Math.round(categories["best-practices"]!.score! * 100),
+      firstPaint_ms: Math.round(audits["first-contentful-paint"]!.numericValue!), largestPaint_ms: Math.round(audits["largest-contentful-paint"]!.numericValue!),
+      blocked_ms: Math.round(audits["total-blocking-time"]!.numericValue!), layoutShift: Number(audits["cumulative-layout-shift"]!.numericValue!.toFixed(3)),
+      script_kB: Math.round(files.filter((f) => f.resourceType === "Script").reduce((sum, f) => sum + f.transferSize, 0) / 1000), total_kB: Math.round(files.reduce((sum, f) => sum + f.transferSize, 0) / 1000),
+    });
+  }
+  return Object.fromEntries(Object.keys(results[0]!).map((key) => [key, median(results.map((r) => r[key]!))]));
 }
 
 /** Slows down a real browser and uses the page: when can the form be read, and how long does the slowest interaction take? */
