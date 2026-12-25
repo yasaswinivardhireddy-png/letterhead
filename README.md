@@ -48,8 +48,8 @@ run shows them in its summary, and fails if a page misses a [budget](bench/budge
 
 | Question | Answer | Measured with |
 |---|---|---|
-| How fast are the pages on a mid-range phone with slow 4G (simulated)? | Main content after 0.8 seconds, blocked for 61 to 67 ms, nothing moves. Lighthouse: 100 for performance, accessibility and best practices, on all three pages tested | [`bench/web.ts`](bench/web.ts) |
-| What does it bring to render micro-frontends on the server? | The form is visible after 0.3 seconds instead of 2.2 | [`bench/web.ts --compare`](bench/web.ts) |
+| How fast are the pages on a mid-range phone with slow 4G (simulated)? | Main content after 0.8 seconds, blocked for 67 ms at most, nothing moves. Lighthouse: 100 for performance, accessibility and best practices, on all three pages tested | [`bench/web.ts`](bench/web.ts) |
+| What does it bring to render micro-frontends on the server? | The form is visible after 0.3 seconds instead of 2.1 | [`bench/web.ts --compare`](bench/web.ts) |
 | How long do answers take under load? | At 30 pages per second, 95% within 21 ms. At 60 API calls per second, 95% within 11 ms. None failed | [`bench/load.ts`](bench/load.ts) |
 | A release that cannot load goes live while 30 sessions arrive per second. Who notices? | Nobody lost the page. In 11 drills, 37 of 2,574 sessions got it and saw the stable version instead. Rolled back after 2.6 seconds (median), 4.8 at most | [`bench/drill.ts`](bench/drill.ts) |
 | How often is a healthy release rolled back by mistake? | In 0.1% of 5,000 simulated rollouts | [`simulate.ts`](packages/experiments/src/simulate.ts) |
@@ -87,7 +87,8 @@ result. In a trial, an agent got the task "Add France" and nothing else:
 
 - It changed only the places the skill allows, and noticed that the tax authority's own example has wrong check digits.
 - It claimed that all valid French VAT numbers pass its rule. Checked again in the review: all 4,867,453 do.
-- It also wrote that numbers with a letter in the key cannot be checked. That was wrong. A formula exists, and it is in use now.
+- It also wrote that nobody knows how keys with letters are made, and checked those numbers only partly. The review found a
+  formula. All 120,359 such numbers in the official list follow it, and it is in use now.
 - It listed what the skill did not say, above all the order of releases. The skill now does.
 
 ## Limits
