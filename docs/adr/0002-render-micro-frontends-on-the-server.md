@@ -19,7 +19,7 @@ shell's process: this is our own reviewed code, and a separate process would cos
 
 ## Consequences
 
-- The form is readable as soon as the HTML arrives. {{SSR}}
+- The form is readable as soon as the HTML arrives.
 - A crash in a micro-frontend cannot take down the frame, and the HTML stays readable if no JavaScript works at all.
 - Server and browser must render the same. The tests fail on any hydration warning, in all four languages.
 - An endless loop in a micro-frontend would block a shell process. Reviews and the 5% stage are the protection against that.
