@@ -4,10 +4,10 @@ import { readFileSync } from "node:fs";
 import { type Server, createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { COUNTRIES } from "@letterhead/core";
-import { signIdentity } from "@letterhead/node";
+import { signIdentity, verifyIdentity } from "@letterhead/node";
 import { asMerchant, connect, migrate, requireRowLevelSecurity } from "@letterhead/node/db";
 import { parse } from "graphql";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
 import { persisted } from "../../../scripts/persisted-operations.ts";
 import { demoCode, seedDemo } from "../src/demo.ts";
 import type { AssessRisk } from "../src/risk.ts";
@@ -58,6 +58,7 @@ const form = async (user: string, changes: Json = {}) => {
 };
 const account = (version: number, bank: Json) => ({ version, holder: "Asha Rao", bank: Object.entries(bank).map(([field, value]) => ({ field, value })) });
 const newBank = { ifsc: "SBIN0001234", accountNumber: "9988776655" };
+const exampleBank = (country: string) => Object.fromEntries(COUNTRIES[country]!.bank.map((rule) => [rule.id, rule.example]));
 const payouts = async (user: string) => (await call(user, "PayoutSettings")).data.settings.payouts;
 
 describe("changing settings", () => {
@@ -82,6 +83,31 @@ describe("changing settings", () => {
     results.push(await change("us-finance", "SetSchedule", input));
     expect(new Set(results.map((r) => r.__typename))).toEqual(new Set(["Saved"]));
     expect((await payouts("us-finance")).version).toBe(before.version + 1);
+  });
+
+  it("applies a change once, even if copies arrive while the risk service is still thinking about the first", async () => {
+    const { version } = await payouts("de-finance");
+    let waiting = 0;
+    let everybodyIsHere = () => {};
+    const start = new Promise<void>((resolve) => { everybodyIsHere = resolve; });
+    risk = async () => { if (++waiting === 5) everybodyIsHere(); await start; return "allow"; };
+    const input = { key: "copies", ...account(version, exampleBank("DE")) };
+    const results = await Promise.all(Array.from({ length: 5 }, () => change("de-finance", "ReplaceAccount", input)));
+    risk = async () => "allow";
+    expect(results.map((r) => r.__typename)).toEqual(Array(5).fill("Saved"));
+    expect((await payouts("de-finance")).version).toBe(version + 1);
+  });
+
+  it.each(["ReplaceAccount", "SetSchedule"])("%s refuses an old version, also when it is sent again, and leaves no trace", async (operation) => {
+    const { version, schedule } = await payouts("ae-finance");
+    const colleague = { version, schedule: schedule === "DAILY" ? "WEEKLY" : "DAILY" };
+    expect((await change("ae-finance", "SetSchedule", colleague)).__typename).toBe("Saved");
+    const input = { key: `late ${operation}`, ...(operation === "SetSchedule" ? { version, schedule: "MONTHLY" } : account(version, exampleBank("AE"))) };
+    expect((await change("ae-finance", operation, input)).__typename).toBe("Conflict");
+    expect((await change("ae-finance", operation, input)).__typename).toBe("Conflict");
+    expect(await payouts("ae-finance")).toMatchObject({ version: version + 1, schedule: colleague.schedule });
+    const { rows } = await asMerchant(db, `mer_ae${suffix}`, (tx) => tx.query("SELECT 1 FROM changes WHERE key = $1", [input.key]));
+    expect(rows).toEqual([]);
   });
 
   it("does not overwrite what a colleague saved in the meantime", async () => {
@@ -133,6 +159,22 @@ describe("protection", () => {
     const free = await fetch(`${url}/graphql`, { method: "POST", headers: { authorization: `Bearer ${token}` }, body: JSON.stringify({ query: "{ settings { merchant { id } } }" }) });
     expect(((await free.json()) as Json).errors[0].message).toBe("PersistedQueryOnly");
     expect((await fetch(`${url}/graphql`, { method: "POST", body: "{}" })).status).toBe(401);
+  });
+
+  it("keeps the details of unexpected failures to itself", async () => {
+    risk = async () => { throw new Error("cannot log in to 10.0.0.7"); };
+    const answer = await call("de-owner", "SaveProfile", { key: "fails", ...(await form("de-owner", { legalName: "Neu GmbH" })) });
+    risk = async () => "allow";
+    expect(answer.errors[0].extensions.code).toBe("INTERNAL");
+    expect(JSON.stringify(answer)).not.toContain("10.0.0.7");
+  });
+
+  it("accepts an identity for one minute", async () => {
+    const header = `Bearer ${await signIdentity({ userId: "a", merchantId: "b", steppedUpAt: 0 })}`;
+    expect(await verifyIdentity(header)).toEqual({ userId: "a", merchantId: "b", steppedUpAt: 0 });
+    vi.useFakeTimers({ now: Date.now() + 70_000, toFake: ["Date"] });
+    expect(await verifyIdentity(header)).toBeNull();
+    vi.useRealTimers();
   });
 
   it("keeps merchants apart in the database, even for a query without WHERE", async () => {
