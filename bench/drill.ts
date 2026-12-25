@@ -3,17 +3,18 @@
  * Each session signs in, opens the page and reports what a real browser would report. e2e/4-failures.spec.ts shows with a
  * real browser that the affected users get the stable release instead.
  *
- * Usage: node bench/drill.ts [--json file]
+ * Usage: node bench/drill.ts [drills] [--json file]    Who gets the broken release is chance, so one drill says little.
  */
 import { execFileSync } from "node:child_process";
 import { writeFileSync } from "node:fs";
-import { BASE, CONTROL, TOKEN, output, signIn, withStack } from "./stack.ts";
+import { BASE, CONTROL, TOKEN, output, percentile, signIn, withStack } from "./stack.ts";
 
+const drills = Number(process.argv[2]) || 1;
 const SESSIONS_PER_SECOND = 30;
 const version = "2.0.0";
 execFileSync(process.execPath, ["scripts/build-remote.ts", "profile", version], { env: { ...process.env, LETTERHEAD_BREAK: "load" } });
 
-const result = await withStack(async () => {
+const drill = () => withStack(async () => {
   let [sessions, broken, errors] = [0, 0, 0];
   let publishedAt = Number.POSITIVE_INFINITY;
   async function session(): Promise<void> {
@@ -45,9 +46,17 @@ const result = await withStack(async () => {
   await new Promise((resolve) => setTimeout(resolve, 5000)); // the shell asks for releases once a second
   clearInterval(timer);
   await Promise.all(running);
-  return { sessionsPerSecond: SESSIONS_PER_SECOND, secondsUntilRollback: Number((stoppedAfter / 1000).toFixed(1)), decision: reason, sessionsWithBrokenRelease: broken, sessionsInTotal: sessions, pagesWithoutSettings: errors };
+  return { secondsUntilRollback: Number((stoppedAfter / 1000).toFixed(1)), decision: reason, sessionsWithBrokenRelease: broken, sessions, pagesWithoutSettings: errors };
 });
+
+const results: Awaited<ReturnType<typeof drill>>[] = [];
+for (let i = 0; i < drills; i++) results.push(await drill());
+console.table(results);
+const sum = (key: "sessionsWithBrokenRelease" | "sessions" | "pagesWithoutSettings") => results.reduce((total, r) => total + r[key], 0);
+const seconds = results.map((r) => r.secondsUntilRollback);
+const result = { drills, sessionsPerSecond: SESSIONS_PER_SECOND, medianSecondsUntilRollback: percentile(seconds, 0.5), slowest: Math.max(...seconds),
+  sessionsWithBrokenRelease: sum("sessionsWithBrokenRelease"), sessions: sum("sessions"), pagesWithoutSettings: sum("pagesWithoutSettings") };
 console.log(result);
 const file = output("--json");
-if (file) writeFileSync(file, `${JSON.stringify(result, null, 2)}\n`);
+if (file) writeFileSync(file, `${JSON.stringify({ ...result, results }, null, 2)}\n`);
 process.exit(result.pagesWithoutSettings === 0 ? 0 : 1);

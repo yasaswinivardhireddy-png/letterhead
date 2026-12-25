@@ -45,7 +45,7 @@ flowchart LR
 
 | Question | Answer | Measured with |
 |---|---|---|
-| A release that cannot load goes live while 30 sessions arrive per second. Who notices? | Nobody lost the page: 6 of 313 sessions got it and saw the stable version instead. Rolled back after 4.4 seconds | [`bench/drill.ts`](bench/drill.ts) |
+| A release that cannot load goes live while 30 sessions arrive per second. Who notices? | Nobody lost the page. In 11 drills, 37 of 2,574 sessions got it and saw the stable version instead. Rolled back after 2.6 seconds (median), 4.8 at most | [`bench/drill.ts`](bench/drill.ts) |
 | How often is a healthy release rolled back by mistake? | In 0.1% of 5,000 simulated rollouts | [`simulate.ts`](packages/experiments/src/simulate.ts) |
 | How often does an A/B test announce a winner between two identical versions, if someone looks 200 times? | In 1.7% of 5,000 simulated tests. The usual test: 31.6% | [`simulate.ts`](packages/experiments/src/simulate.ts) |
 

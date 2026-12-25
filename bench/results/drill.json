@@ -1,8 +1,88 @@
 {
+  "drills": 11,
   "sessionsPerSecond": 30,
-  "secondsUntilRollback": 4.4,
-  "decision": "4 of 4 views failed, stable 0 of 20",
-  "sessionsWithBrokenRelease": 6,
-  "sessionsInTotal": 313,
-  "pagesWithoutSettings": 0
+  "medianSecondsUntilRollback": 2.6,
+  "slowest": 4.8,
+  "sessionsWithBrokenRelease": 37,
+  "sessions": 2574,
+  "pagesWithoutSettings": 0,
+  "results": [
+    {
+      "secondsUntilRollback": 4.8,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 5,
+      "sessions": 309,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 2.6,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 3,
+      "sessions": 230,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 2,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 4,
+      "sessions": 206,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 1.9,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 2,
+      "sessions": 224,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 1.6,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 2,
+      "sessions": 210,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 2.7,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 2,
+      "sessions": 231,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 3.1,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 5,
+      "sessions": 252,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 2.3,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 4,
+      "sessions": 228,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 1.5,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 2,
+      "sessions": 193,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 2.7,
+      "decision": "2 of 2 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 5,
+      "sessions": 248,
+      "pagesWithoutSettings": 0
+    },
+    {
+      "secondsUntilRollback": 2.6,
+      "decision": "3 of 3 views failed, stable 0 of 20",
+      "sessionsWithBrokenRelease": 3,
+      "sessions": 243,
+      "pagesWithoutSettings": 0
+    }
+  ]
 }
