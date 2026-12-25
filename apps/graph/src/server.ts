@@ -6,6 +6,7 @@ import { GraphQLError } from "graphql";
 import { type Plugin, createSchema, createYoga } from "graphql-yoga";
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { setTimeout as sleep } from "node:timers/promises";
 import { Counter, Histogram } from "prom-client";
 import { rulesFor } from "@letterhead/core";
 import { demoUsers } from "./demo.ts";
@@ -70,17 +71,30 @@ const resolvers: Resolvers<Context> = {
 export class Operations {
   #known: Record<string, string>;
   readonly #source: string | null;
+  #refreshing: Promise<void> | undefined;
   #refreshed = 0;
   constructor(own: Record<string, string>, source: string | null = null) { this.#known = own; this.#source = source; }
 
   async find(id: string): Promise<string | null> {
-    if (!Object.hasOwn(this.#known, id) && this.#source && Date.now() - this.#refreshed > 1000) {
-      this.#refreshed = Date.now();
-      try {
-        this.#known = { ...this.#known, ...(await fetchJson<Record<string, string>>(this.#source, { signal: AbortSignal.timeout(2000) })) };
-      } catch (error) { log("warn", "cannot refresh operations", { reason: reason(error) }); }
+    // Everyone who arrives with the first requests of a new release waits for the same refresh.
+    if (!Object.hasOwn(this.#known, id) && this.#source) {
+      this.#refreshing ??= this.#refresh(this.#source);
+      await this.#refreshing;
     }
     return Object.hasOwn(this.#known, id) ? this.#known[id]! : null;
+  }
+
+  /** At most once a second, however many unknown ids arrive. */
+  async #refresh(source: string): Promise<void> {
+    try {
+      await sleep(Math.max(0, this.#refreshed + 1000 - Date.now()));
+      this.#known = { ...this.#known, ...(await fetchJson<Record<string, string>>(source, { signal: AbortSignal.timeout(2000) })) };
+    } catch (error) {
+      log("warn", "cannot refresh operations", { reason: reason(error) });
+    } finally {
+      this.#refreshed = Date.now();
+      this.#refreshing = undefined;
+    }
   }
 }
 
