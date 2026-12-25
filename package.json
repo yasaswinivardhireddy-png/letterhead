@@ -1,0 +1,51 @@
+{
+  "name": "letterhead",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Merchant profile and settings on the web: a Next.js shell, independently released micro-frontends and a Node.js GraphQL API.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "generate": "graphql-codegen --config codegen.ts && node scripts/generate-operations.ts",
+    "check": "biome ci . && tsc -p tsconfig.json && tsc -p apps/shell && node scripts/check-messages.ts",
+    "slo": "node ops/slo.ts",
+    "test": "vitest run",
+    "e2e": "playwright test",
+    "build": "node scripts/build-remote.ts profile 1.0.0 && node scripts/build-remote.ts payouts 1.0.0 && next build apps/shell",
+    "start": "node scripts/stack.ts",
+    "code": "node apps/graph/src/demo.ts",
+    "simulate": "node packages/experiments/src/simulate.ts"
+  },
+  "devDependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "@biomejs/biome": "2.6.11",
+    "@formatjs/icu-messageformat-parser": "3.5.23",
+    "@graphql-codegen/cli": "8.0.0",
+    "@graphql-codegen/client-preset": "7.0.1",
+    "@graphql-codegen/typescript": "7.0.2",
+    "@graphql-codegen/typescript-operations": "7.0.5",
+    "@graphql-codegen/typescript-resolvers": "7.0.1",
+    "@module-federation/enhanced": "2.9.7",
+    "@playwright/test": "1.66.0",
+    "@rspack/core": "2.3.7",
+    "@types/node": "22.20.8",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.4",
+    "@types/react-dom": "19.3.0",
+    "chrome-launcher": "1.2.3",
+    "esbuild": "0.28.2",
+    "fast-check": "5.0.1",
+    "graphql": "17.1.0",
+    "lighthouse": "13.9.0",
+    "pg": "8.23.1",
+    "typescript": "7.1.2",
+    "vitest": "5.1.2"
+  }
+}

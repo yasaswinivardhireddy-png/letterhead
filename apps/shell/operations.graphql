@@ -1,0 +1,13 @@
+query Frame {
+  settings {
+    merchant { id country }
+    viewer { name role }
+    profile { tradingName }
+  }
+}
+
+query RecentActivity {
+  settings {
+    activity(first: 50) { id at actor action fields }
+  }
+}

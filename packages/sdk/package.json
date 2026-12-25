@@ -1,0 +1,8 @@
+{
+  "name": "@letterhead/sdk",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": { ".": "./src/index.tsx", "./contract": "./src/contract.ts", "./client": "./src/client.tsx", "./server": "./src/server.tsx" },
+  "peerDependencies": { "react": "^19.0.0", "react-dom": "^19.0.0" }
+}

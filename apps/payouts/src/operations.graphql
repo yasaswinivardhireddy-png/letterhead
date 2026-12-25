@@ -1,0 +1,34 @@
+query PayoutSettings {
+  settings {
+    ...PayoutParts
+  }
+}
+
+mutation ReplaceAccount($input: ReplaceAccount!) {
+  replaceAccount(input: $input) {
+    ...ChangeParts
+  }
+}
+
+mutation SetSchedule($input: SetSchedule!) {
+  setSchedule(input: $input) {
+    ...ChangeParts
+  }
+}
+
+fragment PayoutParts on Settings {
+  merchant { country currency }
+  viewer { role }
+  payouts {
+    version
+    schedule
+    account { holder ending status pausedUntil }
+  }
+}
+
+fragment ChangeParts on ChangeResult {
+  __typename
+  ... on Saved { inReview settings { ...PayoutParts } }
+  ... on Rejected { problems { field problem } }
+  ... on Conflict { settings { ...PayoutParts } }
+}

@@ -1,0 +1,4 @@
+{
+  "d56443ef1bc1b73e5fc978c1ce4ba3e2d95adcf4194987612a88cbc1e89d64f5": "query Frame {\n  settings {\n    merchant {\n      id\n      country\n    }\n    viewer {\n      name\n      role\n    }\n    profile {\n      tradingName\n    }\n  }\n}",
+  "bd6063388a166f61b5eb4318ceeee48fda6161f5775802b0c9e1e3f1ef92f6d1": "query RecentActivity {\n  settings {\n    activity(first: 50) {\n      id\n      at\n      actor\n      action\n      fields\n    }\n  }\n}"
+}

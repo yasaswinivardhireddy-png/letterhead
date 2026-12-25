@@ -1,0 +1,14 @@
+{
+  "account.title": "Bank account",
+  "account.current": "{holder}, account ending in <b>{ending}</b>",
+  "account.inReview": "We are checking this account. Payouts start again as soon as that is done.",
+  "account.paused": "Payouts are paused until {date, date} because the bank account changed. This protects you in case somebody else had access to your login.",
+  "account.change": "Change bank account",
+  "account.save": "Save bank account",
+  "schedule.title": "How often do you want to be paid?",
+  "schedule.DAILY": "Every working day",
+  "schedule.WEEKLY": "Every Monday",
+  "schedule.MONTHLY": "On the first working day of the month",
+  "schedule.save": "Save schedule",
+  "readOnly": "You can see these settings, but only the owner and the finance team can change them."
+}

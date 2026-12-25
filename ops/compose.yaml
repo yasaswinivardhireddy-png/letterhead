@@ -1,0 +1,80 @@
+# The whole system with monitoring: docker compose -f ops/compose.yaml up --build --wait
+# Letterhead http://localhost:4100, Grafana http://localhost:3000, Prometheus http://localhost:9090, Jaeger http://localhost:16686
+# All secrets in this file are for local use only.
+
+name: letterhead
+
+x-service: &service
+  image: letterhead
+  build: { context: .. }
+  restart: on-failure
+  environment: &env
+    DEMO: "1"
+    METRICS_PORT: "9464"
+    DATABASE_URL: postgresql://letterhead:letterhead@postgres/letterhead
+    GRAPH_URL: http://graph:4101
+    CONTROL_URL: http://control:4102
+    RISK_URL: http://risk:4103
+    MASTER_KEYS: local=bG9jYWwgZGV2ZWxvcG1lbnQga2V5LCBub3Qgc2VjcmU=
+    INTERNAL_TOKEN_SECRET: local-development-only-0123456789abcdef
+    SESSION_SECRET: local-development-only-fedcba9876543210
+    CONTROL_TOKEN: local-development-only
+    OTEL_EXPORTER_OTLP_ENDPOINT: http://jaeger:4318
+  healthcheck: &health
+    test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:' + process.env.PORT + '/healthz').then((r) => process.exit(r.ok ? 0 : 1), () => process.exit(1))"]
+    interval: 2s
+    retries: 40
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment: { POSTGRES_PASSWORD: postgres }
+    volumes: ["./postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro"]
+    healthcheck: { test: ["CMD-SHELL", "pg_isready -U letterhead -d letterhead -h 127.0.0.1"], interval: 2s, retries: 40 }
+
+  risk:
+    <<: *service
+    command: ["node", "scripts/risk-simulator.ts"]
+    environment: { PORT: "4103" }
+
+  control:
+    <<: *service
+    command: ["node", "apps/control/src/main.ts"]
+    environment: { <<: *env, PORT: "4102" }
+    ports: ["127.0.0.1:4102:4102"]
+    depends_on: { postgres: { condition: service_healthy } }
+
+  graph:
+    <<: *service
+    command: ["node", "apps/graph/src/main.ts"]
+    environment: { <<: *env, PORT: "4101" }
+    depends_on: { postgres: { condition: service_healthy }, control: { condition: service_healthy } }
+
+  publish:
+    <<: *service
+    command: ["node", "scripts/publish.ts", "profile@1.0.0", "payouts@1.0.0"]
+    restart: "no"
+    healthcheck: { disable: true }
+    depends_on: { control: { condition: service_healthy } }
+
+  shell:
+    <<: *service
+    command: ["node", "apps/shell/server.ts"]
+    environment: { <<: *env, PORT: "4100" }
+    ports: ["127.0.0.1:4100:4100"]
+    depends_on: { graph: { condition: service_healthy }, publish: { condition: service_completed_successfully } }
+
+  prometheus:
+    image: prom/prometheus:v3.1.0
+    volumes: ["./prometheus.yaml:/etc/prometheus/prometheus.yml:ro", "./generated/rules.yaml:/etc/prometheus/rules.yaml:ro"]
+    ports: ["127.0.0.1:9090:9090"]
+
+  grafana:
+    image: grafana/grafana:11.4.0
+    environment: { GF_AUTH_ANONYMOUS_ENABLED: "true", GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer, GF_ANALYTICS_REPORTING_ENABLED: "false" }
+    volumes: ["./grafana:/etc/grafana/provisioning:ro", "./generated/dashboard.json:/var/lib/grafana/dashboards/letterhead.json:ro"]
+    ports: ["127.0.0.1:3000:3000"]
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.62.0
+    ports: ["127.0.0.1:16686:16686"]

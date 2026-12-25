@@ -1,0 +1,23 @@
+name: Setup
+description: Installs everything and starts PostgreSQL with a role that is not a superuser
+inputs:
+  build: { description: Also build the browser code, default: "false" }
+  browser: { description: Also install Chromium, default: "false" }
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v7
+      with: { node-version: 22, cache: npm }
+    - run: npm ci
+      shell: bash
+    - run: |
+        docker run --detach --name postgres --publish 5432:5432 --env POSTGRES_PASSWORD=postgres --volume "$PWD/ops/postgres-init.sql:/docker-entrypoint-initdb.d/init.sql:ro" postgres:17-alpine
+        for i in $(seq 60); do docker exec postgres psql -h 127.0.0.1 -U postgres -d letterhead_test -c 'SELECT 1' > /dev/null 2>&1 && exit 0; sleep 1; done
+        docker logs postgres; exit 1
+      shell: bash
+    - if: inputs.build == 'true'
+      run: npm run build
+      shell: bash
+    - if: inputs.browser == 'true'
+      run: npx playwright install --with-deps chromium
+      shell: bash

@@ -1,0 +1,39 @@
+query ProfileSettings {
+  settings {
+    ...ProfileParts
+  }
+}
+
+mutation SaveProfile($input: UpdateProfile!) {
+  updateProfile(input: $input) {
+    ...ChangeParts
+  }
+}
+
+mutation ConfirmDetails($input: ConfirmDetails!) {
+  confirmDetails(input: $input) {
+    ...ChangeParts
+  }
+}
+
+fragment ProfileParts on Settings {
+  merchant { country }
+  viewer { role }
+  profile {
+    version
+    legalName
+    legalNameInReview
+    tradingName
+    supportEmail
+    address { field value }
+    taxIdEnding
+  }
+  confirmation { dueAt overdue }
+}
+
+fragment ChangeParts on ChangeResult {
+  __typename
+  ... on Saved { inReview settings { ...ProfileParts } }
+  ... on Rejected { problems { field problem } }
+  ... on Conflict { settings { ...ProfileParts } }
+}

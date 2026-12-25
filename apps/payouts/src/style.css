@@ -1,0 +1,8 @@
+@import "@letterhead/kit/kit.css";
+
+section + section, form + section, section + form { margin-block-start: calc(var(--space) * 2); }
+h2 { font-size: 1.125rem; margin-block: 0 0.75rem; }
+dl { display: grid; gap: 0.75rem; margin: 0; }
+dt { color: var(--muted); font-size: 0.875rem; }
+dd { margin: 0; font-weight: 600; overflow-wrap: anywhere; }
+form + [role="status"] > *, button + [role="status"] > * { margin-block-start: var(--space); max-inline-size: 36rem; box-sizing: border-box; }

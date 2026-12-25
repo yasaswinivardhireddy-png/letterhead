@@ -1,0 +1,13 @@
+{
+  "names.title": "Business",
+  "address.title": "Address",
+  "tax.title": "Tax",
+  "tax.current": "Saved: number ending in {ending}",
+  "tax.change": "Change tax number",
+  "tax.keep": "Keep the saved number",
+  "legalName.inReview": "We are checking your new legal name: {name}",
+  "confirm.due": "Please confirm by {date, date} that your details are still right. Regulations ask for this regularly.",
+  "confirm.overdue": "You had until {date, date} to confirm that your details are still right. Please do it now to keep your account open.",
+  "confirm.action": "Everything is right",
+  "readOnly": "You can see these settings, but only the owner of the business account can change them."
+}

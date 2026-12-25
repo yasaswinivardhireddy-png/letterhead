@@ -1,0 +1,21 @@
+:root {
+  color-scheme: light dark;
+  --page: light-dark(#f6f7f9, #14171a);
+  --surface: light-dark(#ffffff, #1d2125);
+  --text: light-dark(#1b1f24, #e8eaed);
+  --muted: light-dark(#545d68, #a9b1ba);
+  --line: light-dark(#d5d9de, #3a4048);
+  --edge: light-dark(#7a828c, #8a939e);
+  --accent: light-dark(#0b57d0, #a8c7fa);
+  --on-accent: light-dark(#ffffff, #0b1a33);
+  --tint: light-dark(#e8f0fe, #22304a);
+  --danger: light-dark(#b3261e, #f2b8b5);
+  --danger-tint: light-dark(#fdecea, #40221f);
+  --good: light-dark(#146c2e, #8fd6a3);
+  --good-tint: light-dark(#e6f4ea, #1d3526);
+  --warn: light-dark(#7a4d00, #f5cf87);
+  --warn-tint: light-dark(#fff4de, #3a2f1a);
+  --space: 1rem;
+  --radius: 0.5rem;
+  --font: system-ui, "Segoe UI", Roboto, "Noto Sans", "Noto Sans Devanagari", "Noto Sans Arabic", sans-serif;
+}

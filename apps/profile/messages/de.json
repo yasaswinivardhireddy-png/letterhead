@@ -1,0 +1,13 @@
+{
+  "names.title": "Unternehmen",
+  "address.title": "Anschrift",
+  "tax.title": "Steuern",
+  "tax.current": "Gespeichert: Nummer mit den Endziffern {ending}",
+  "tax.change": "Steuernummer ändern",
+  "tax.keep": "Gespeicherte Nummer behalten",
+  "legalName.inReview": "Wir prüfen Ihren neuen rechtlichen Namen: {name}",
+  "confirm.due": "Bitte bestätigen Sie bis {date, date}, dass Ihre Angaben noch stimmen. Das ist regelmäßig vorgeschrieben.",
+  "confirm.overdue": "Sie hatten bis {date, date} Zeit zu bestätigen, dass Ihre Angaben noch stimmen. Bitte tun Sie das jetzt, damit Ihr Konto offen bleibt.",
+  "confirm.action": "Alles stimmt",
+  "readOnly": "Sie können diese Einstellungen sehen, aber nur die Inhaberin oder der Inhaber des Geschäftskontos kann sie ändern."
+}

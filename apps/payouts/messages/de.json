@@ -1,0 +1,14 @@
+{
+  "account.title": "Bankkonto",
+  "account.current": "{holder}, Konto mit den Endziffern <b>{ending}</b>",
+  "account.inReview": "Wir prüfen dieses Konto. Danach laufen die Auszahlungen sofort weiter.",
+  "account.paused": "Auszahlungen pausieren bis {date, date}, weil das Bankkonto geändert wurde. Das schützt Sie, falls jemand anderes Zugriff auf Ihre Anmeldung hatte.",
+  "account.change": "Bankkonto ändern",
+  "account.save": "Bankkonto speichern",
+  "schedule.title": "Wie oft möchten Sie Geld erhalten?",
+  "schedule.DAILY": "An jedem Arbeitstag",
+  "schedule.WEEKLY": "Jeden Montag",
+  "schedule.MONTHLY": "Am ersten Arbeitstag des Monats",
+  "schedule.save": "Zeitplan speichern",
+  "readOnly": "Sie können diese Einstellungen sehen, aber nur Inhaber und Finanzteam können sie ändern."
+}

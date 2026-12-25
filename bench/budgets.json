@@ -1,0 +1,10 @@
+{
+  "performance": { "min": 90 },
+  "accessibility": { "min": 100 },
+  "bestPractices": { "min": 100 },
+  "largestPaint_ms": { "max": 2500 },
+  "blocked_ms": { "max": 200 },
+  "layoutShift": { "max": 0.05 },
+  "script_kB": { "max": 200 },
+  "slowestInteraction_ms": { "max": 200 }
+}

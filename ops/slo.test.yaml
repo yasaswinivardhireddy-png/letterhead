@@ -1,0 +1,65 @@
+# promtool test rules ops/slo.test.yaml
+rule_files: [generated/rules.yaml]
+evaluation_interval: 1m
+
+tests:
+  - name: 3% of pages fail. That empties the monthly budget in a day, so somebody is woken up within minutes.
+    interval: 1m
+    input_series:
+      - { series: 'http_request_seconds_count{service="shell",route="settings/profile",status="200"}', values: "0+600x60 600+582x30" }
+      - { series: 'http_request_seconds_count{service="shell",route="settings/profile",status="503"}', values: "0+0x60 0+18x30" }
+      - { series: 'http_request_seconds_bucket{service="shell",route="settings/profile",status="200",le="0.5"}', values: "0+600x60 600+582x30" }
+      - { series: 'http_request_seconds_bucket{service="shell",route="settings/profile",status="503",le="0.5"}', values: "0+0x60 0+18x30" }
+    alert_rule_test:
+      - { eval_time: 60m, alertname: ErrorBudgetBurns, exp_alerts: [] }
+    promql_expr_test:
+      - expr: count(ALERTS{alertname="ErrorBudgetBurns",slo="pages-work",severity="page",alertstate="firing"}) > bool 0
+        eval_time: 90m
+        exp_samples: [{ labels: "{}", value: 1 }]
+
+  - name: One bad minute in a healthy hour wakes up nobody.
+    interval: 1m
+    input_series:
+      - { series: 'http_request_seconds_count{service="shell",route="settings/profile",status="200"}', values: "0+600x60 36570+600x60" }
+      - { series: 'http_request_seconds_count{service="shell",route="settings/profile",status="503"}', values: "0+0x60 30+0x60" }
+      - { series: 'http_request_seconds_bucket{service="shell",route="settings/profile",status="200",le="0.5"}', values: "0+600x60 36570+600x60" }
+      - { series: 'http_request_seconds_bucket{service="shell",route="settings/profile",status="503",le="0.5"}', values: "0+0x60 30+0x60" }
+    promql_expr_test:
+      - { expr: 'count(ALERTS{severity="page"}) or vector(0)', eval_time: 62m, exp_samples: [{ labels: "{}", value: 0 }] }
+      - { expr: 'count(ALERTS{severity="page"}) or vector(0)', eval_time: 75m, exp_samples: [{ labels: "{}", value: 0 }] }
+
+  - name: The alert stops soon after the problem does, although the last hour still looks bad.
+    interval: 1m
+    input_series:
+      - { series: 'settings_changes_total{action="UPDATE_PROFILE",outcome="Saved"}', values: "0+90x60 5400+100x60" }
+      - { series: 'settings_changes_total{action="UPDATE_PROFILE",outcome="Failed"}', values: "0+10x60 600+0x60" }
+    promql_expr_test:
+      - { expr: 'count(ALERTS{slo="saves-work",severity="page",window="1h",alertstate="firing"}) or vector(0)', eval_time: 60m, exp_samples: [{ labels: "{}", value: 1 }] }
+      - { expr: 'count(ALERTS{slo="saves-work",severity="page",window="1h",alertstate="firing"}) or vector(0)', eval_time: 70m, exp_samples: [{ labels: "{}", value: 0 }] }
+
+  - name: Three failed saves at night are no outage.
+    interval: 1m
+    input_series:
+      - { series: 'settings_changes_total{action="UPDATE_PROFILE",outcome="Saved"}', values: "0 0 1 1 1 2 2 2 2 3 3x60" }
+      - { series: 'settings_changes_total{action="UPDATE_PROFILE",outcome="Failed"}', values: "0 1 1 2 2 2 3 3 3 3 3x60" }
+    promql_expr_test:
+      - { expr: 'count(ALERTS{severity="page"}) or vector(0)', eval_time: 20m, exp_samples: [{ labels: "{}", value: 0 }] }
+
+  - name: Slow pages burn a different budget than failing ones.
+    interval: 1m
+    input_series:
+      - { series: 'http_request_seconds_count{service="shell",route="settings/payouts",status="200"}', values: "0+600x90" }
+      - { series: 'http_request_seconds_bucket{service="shell",route="settings/payouts",status="200",le="0.5"}', values: "0+420x90" }
+    promql_expr_test:
+      - { expr: 'count by (slo) (ALERTS{severity="page",window="1h",alertstate="firing"})', eval_time: 80m, exp_samples: [{ labels: '{slo="pages-fast"}', value: 1 }] }
+
+  - name: A rollback creates a ticket, not a page.
+    interval: 1m
+    input_series:
+      - { series: 'rollout_decisions_total{app="profile",decision="roll back"}', values: "0x10 1x20" }
+    alert_rule_test:
+      - eval_time: 12m
+        alertname: ReleaseRolledBack
+        exp_alerts:
+          - exp_labels: { severity: ticket, app: profile, decision: roll back }
+            exp_annotations: { summary: "profile: a new release was rolled back automatically. Users are fine, the release needs a look.", runbook: docs/runbook.md#release-rolled-back }

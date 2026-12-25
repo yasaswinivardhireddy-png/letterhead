@@ -1,0 +1,233 @@
+# Written by ops/slo.ts. Do not edit.
+groups:
+  - name: slo-pages-work
+    rules:
+      - record: slo:errors:ratio_5m
+        labels: { slo: pages-work }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\",status=~\"5..\"}[5m]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[5m])) > 0)"
+      - record: slo:errors:ratio_1h
+        labels: { slo: pages-work }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\",status=~\"5..\"}[1h]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[1h])) > 0)"
+      - record: slo:errors:ratio_30m
+        labels: { slo: pages-work }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\",status=~\"5..\"}[30m]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[30m])) > 0)"
+      - record: slo:errors:ratio_6h
+        labels: { slo: pages-work }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\",status=~\"5..\"}[6h]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[6h])) > 0)"
+      - record: slo:errors:ratio_3d
+        labels: { slo: pages-work }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\",status=~\"5..\"}[3d]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[3d])) > 0)"
+      - record: slo:events:rate_1h
+        labels: { slo: pages-work }
+        expr: "sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[1h]))"
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_1h{slo=\"pages-work\"} > 0.0144 and slo:errors:ratio_5m{slo=\"pages-work\"} > 0.0144 and slo:events:rate_1h{slo=\"pages-work\"} > 0.05"
+        for: 1m
+        labels: { severity: page, slo: pages-work, window: "1h" }
+        annotations:
+          summary: "Settings pages open without an error: failing 14.4 times faster than the objective of 99.9% allows"
+          description: "{{ $value | humanizePercentage }} failed over 1h."
+          runbook: docs/runbook.md#pages-fail
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_6h{slo=\"pages-work\"} > 0.006 and slo:errors:ratio_30m{slo=\"pages-work\"} > 0.006 and slo:events:rate_1h{slo=\"pages-work\"} > 0.05"
+        for: 5m
+        labels: { severity: page, slo: pages-work, window: "6h" }
+        annotations:
+          summary: "Settings pages open without an error: failing 6 times faster than the objective of 99.9% allows"
+          description: "{{ $value | humanizePercentage }} failed over 6h."
+          runbook: docs/runbook.md#pages-fail
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_3d{slo=\"pages-work\"} > 0.001 and slo:errors:ratio_6h{slo=\"pages-work\"} > 0.001 and slo:events:rate_1h{slo=\"pages-work\"} > 0.05"
+        for: 1h
+        labels: { severity: ticket, slo: pages-work, window: "3d" }
+        annotations:
+          summary: "Settings pages open without an error: failing 1 times faster than the objective of 99.9% allows"
+          description: "{{ $value | humanizePercentage }} failed over 3d."
+          runbook: docs/runbook.md#pages-fail
+  - name: slo-pages-fast
+    rules:
+      - record: slo:errors:ratio_5m
+        labels: { slo: pages-fast }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[5m])) - sum(rate(http_request_seconds_bucket{service=\"shell\",route=~\"settings/.+\",le=\"0.5\"}[5m]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[5m])) > 0)"
+      - record: slo:errors:ratio_1h
+        labels: { slo: pages-fast }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[1h])) - sum(rate(http_request_seconds_bucket{service=\"shell\",route=~\"settings/.+\",le=\"0.5\"}[1h]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[1h])) > 0)"
+      - record: slo:errors:ratio_30m
+        labels: { slo: pages-fast }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[30m])) - sum(rate(http_request_seconds_bucket{service=\"shell\",route=~\"settings/.+\",le=\"0.5\"}[30m]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[30m])) > 0)"
+      - record: slo:errors:ratio_6h
+        labels: { slo: pages-fast }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[6h])) - sum(rate(http_request_seconds_bucket{service=\"shell\",route=~\"settings/.+\",le=\"0.5\"}[6h]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[6h])) > 0)"
+      - record: slo:errors:ratio_3d
+        labels: { slo: pages-fast }
+        expr: "((sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[3d])) - sum(rate(http_request_seconds_bucket{service=\"shell\",route=~\"settings/.+\",le=\"0.5\"}[3d]))) or vector(0)) / (sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[3d])) > 0)"
+      - record: slo:events:rate_1h
+        labels: { slo: pages-fast }
+        expr: "sum(rate(http_request_seconds_count{service=\"shell\",route=~\"settings/.+\"}[1h]))"
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_1h{slo=\"pages-fast\"} > 0.144 and slo:errors:ratio_5m{slo=\"pages-fast\"} > 0.144 and slo:events:rate_1h{slo=\"pages-fast\"} > 0.05"
+        for: 1m
+        labels: { severity: page, slo: pages-fast, window: "1h" }
+        annotations:
+          summary: "The server answers within half a second: failing 14.4 times faster than the objective of 99% allows"
+          description: "{{ $value | humanizePercentage }} failed over 1h."
+          runbook: docs/runbook.md#pages-slow
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_6h{slo=\"pages-fast\"} > 0.06 and slo:errors:ratio_30m{slo=\"pages-fast\"} > 0.06 and slo:events:rate_1h{slo=\"pages-fast\"} > 0.05"
+        for: 5m
+        labels: { severity: page, slo: pages-fast, window: "6h" }
+        annotations:
+          summary: "The server answers within half a second: failing 6 times faster than the objective of 99% allows"
+          description: "{{ $value | humanizePercentage }} failed over 6h."
+          runbook: docs/runbook.md#pages-slow
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_3d{slo=\"pages-fast\"} > 0.01 and slo:errors:ratio_6h{slo=\"pages-fast\"} > 0.01 and slo:events:rate_1h{slo=\"pages-fast\"} > 0.05"
+        for: 1h
+        labels: { severity: ticket, slo: pages-fast, window: "3d" }
+        annotations:
+          summary: "The server answers within half a second: failing 1 times faster than the objective of 99% allows"
+          description: "{{ $value | humanizePercentage }} failed over 3d."
+          runbook: docs/runbook.md#pages-slow
+  - name: slo-saves-work
+    rules:
+      - record: slo:errors:ratio_5m
+        labels: { slo: saves-work }
+        expr: "((sum(rate(settings_changes_total{outcome=\"Failed\"}[5m]))) or vector(0)) / (sum(rate(settings_changes_total{outcome=~\"Saved|Failed\"}[5m])) > 0)"
+      - record: slo:errors:ratio_1h
+        labels: { slo: saves-work }
+        expr: "((sum(rate(settings_changes_total{outcome=\"Failed\"}[1h]))) or vector(0)) / (sum(rate(settings_changes_total{outcome=~\"Saved|Failed\"}[1h])) > 0)"
+      - record: slo:errors:ratio_30m
+        labels: { slo: saves-work }
+        expr: "((sum(rate(settings_changes_total{outcome=\"Failed\"}[30m]))) or vector(0)) / (sum(rate(settings_changes_total{outcome=~\"Saved|Failed\"}[30m])) > 0)"
+      - record: slo:errors:ratio_6h
+        labels: { slo: saves-work }
+        expr: "((sum(rate(settings_changes_total{outcome=\"Failed\"}[6h]))) or vector(0)) / (sum(rate(settings_changes_total{outcome=~\"Saved|Failed\"}[6h])) > 0)"
+      - record: slo:errors:ratio_3d
+        labels: { slo: saves-work }
+        expr: "((sum(rate(settings_changes_total{outcome=\"Failed\"}[3d]))) or vector(0)) / (sum(rate(settings_changes_total{outcome=~\"Saved|Failed\"}[3d])) > 0)"
+      - record: slo:events:rate_1h
+        labels: { slo: saves-work }
+        expr: "sum(rate(settings_changes_total{outcome=~\"Saved|Failed\"}[1h]))"
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_1h{slo=\"saves-work\"} > 0.0144 and slo:errors:ratio_5m{slo=\"saves-work\"} > 0.0144 and slo:events:rate_1h{slo=\"saves-work\"} > 0.05"
+        for: 1m
+        labels: { severity: page, slo: saves-work, window: "1h" }
+        annotations:
+          summary: "A valid change is saved at the first attempt: failing 14.4 times faster than the objective of 99.9% allows"
+          description: "{{ $value | humanizePercentage }} failed over 1h."
+          runbook: docs/runbook.md#saves-fail
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_6h{slo=\"saves-work\"} > 0.006 and slo:errors:ratio_30m{slo=\"saves-work\"} > 0.006 and slo:events:rate_1h{slo=\"saves-work\"} > 0.05"
+        for: 5m
+        labels: { severity: page, slo: saves-work, window: "6h" }
+        annotations:
+          summary: "A valid change is saved at the first attempt: failing 6 times faster than the objective of 99.9% allows"
+          description: "{{ $value | humanizePercentage }} failed over 6h."
+          runbook: docs/runbook.md#saves-fail
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_3d{slo=\"saves-work\"} > 0.001 and slo:errors:ratio_6h{slo=\"saves-work\"} > 0.001 and slo:events:rate_1h{slo=\"saves-work\"} > 0.05"
+        for: 1h
+        labels: { severity: ticket, slo: saves-work, window: "3d" }
+        annotations:
+          summary: "A valid change is saved at the first attempt: failing 1 times faster than the objective of 99.9% allows"
+          description: "{{ $value | humanizePercentage }} failed over 3d."
+          runbook: docs/runbook.md#saves-fail
+  - name: slo-fast-for-users
+    rules:
+      - record: slo:errors:ratio_5m
+        labels: { slo: fast-for-users }
+        expr: "((sum(rate(web_vital_seconds_count{name=\"LCP\"}[5m])) - sum(rate(web_vital_seconds_bucket{name=\"LCP\",le=\"2.5\"}[5m]))) or vector(0)) / (sum(rate(web_vital_seconds_count{name=\"LCP\"}[5m])) > 0)"
+      - record: slo:errors:ratio_1h
+        labels: { slo: fast-for-users }
+        expr: "((sum(rate(web_vital_seconds_count{name=\"LCP\"}[1h])) - sum(rate(web_vital_seconds_bucket{name=\"LCP\",le=\"2.5\"}[1h]))) or vector(0)) / (sum(rate(web_vital_seconds_count{name=\"LCP\"}[1h])) > 0)"
+      - record: slo:errors:ratio_30m
+        labels: { slo: fast-for-users }
+        expr: "((sum(rate(web_vital_seconds_count{name=\"LCP\"}[30m])) - sum(rate(web_vital_seconds_bucket{name=\"LCP\",le=\"2.5\"}[30m]))) or vector(0)) / (sum(rate(web_vital_seconds_count{name=\"LCP\"}[30m])) > 0)"
+      - record: slo:errors:ratio_6h
+        labels: { slo: fast-for-users }
+        expr: "((sum(rate(web_vital_seconds_count{name=\"LCP\"}[6h])) - sum(rate(web_vital_seconds_bucket{name=\"LCP\",le=\"2.5\"}[6h]))) or vector(0)) / (sum(rate(web_vital_seconds_count{name=\"LCP\"}[6h])) > 0)"
+      - record: slo:errors:ratio_3d
+        labels: { slo: fast-for-users }
+        expr: "((sum(rate(web_vital_seconds_count{name=\"LCP\"}[3d])) - sum(rate(web_vital_seconds_bucket{name=\"LCP\",le=\"2.5\"}[3d]))) or vector(0)) / (sum(rate(web_vital_seconds_count{name=\"LCP\"}[3d])) > 0)"
+      - record: slo:events:rate_1h
+        labels: { slo: fast-for-users }
+        expr: "sum(rate(web_vital_seconds_count{name=\"LCP\"}[1h]))"
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_1h{slo=\"fast-for-users\"} > 1.44 and slo:errors:ratio_5m{slo=\"fast-for-users\"} > 1.44 and slo:events:rate_1h{slo=\"fast-for-users\"} > 0.05"
+        for: 1m
+        labels: { severity: page, slo: fast-for-users, window: "1h" }
+        annotations:
+          summary: "The main content is visible within 2.5 seconds, measured in real browsers: failing 14.4 times faster than the objective of 90% allows"
+          description: "{{ $value | humanizePercentage }} failed over 1h."
+          runbook: docs/runbook.md#slow-for-users
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_6h{slo=\"fast-for-users\"} > 0.6 and slo:errors:ratio_30m{slo=\"fast-for-users\"} > 0.6 and slo:events:rate_1h{slo=\"fast-for-users\"} > 0.05"
+        for: 5m
+        labels: { severity: page, slo: fast-for-users, window: "6h" }
+        annotations:
+          summary: "The main content is visible within 2.5 seconds, measured in real browsers: failing 6 times faster than the objective of 90% allows"
+          description: "{{ $value | humanizePercentage }} failed over 6h."
+          runbook: docs/runbook.md#slow-for-users
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_3d{slo=\"fast-for-users\"} > 0.1 and slo:errors:ratio_6h{slo=\"fast-for-users\"} > 0.1 and slo:events:rate_1h{slo=\"fast-for-users\"} > 0.05"
+        for: 1h
+        labels: { severity: ticket, slo: fast-for-users, window: "3d" }
+        annotations:
+          summary: "The main content is visible within 2.5 seconds, measured in real browsers: failing 1 times faster than the objective of 90% allows"
+          description: "{{ $value | humanizePercentage }} failed over 3d."
+          runbook: docs/runbook.md#slow-for-users
+  - name: slo-releases-work
+    rules:
+      - record: slo:errors:ratio_5m
+        labels: { slo: releases-work }
+        expr: "((sum(rate(remote_views_total{release=\"stable\",outcome=\"failed\"}[5m]))) or vector(0)) / (sum(rate(remote_views_total{release=\"stable\"}[5m])) > 0)"
+      - record: slo:errors:ratio_1h
+        labels: { slo: releases-work }
+        expr: "((sum(rate(remote_views_total{release=\"stable\",outcome=\"failed\"}[1h]))) or vector(0)) / (sum(rate(remote_views_total{release=\"stable\"}[1h])) > 0)"
+      - record: slo:errors:ratio_30m
+        labels: { slo: releases-work }
+        expr: "((sum(rate(remote_views_total{release=\"stable\",outcome=\"failed\"}[30m]))) or vector(0)) / (sum(rate(remote_views_total{release=\"stable\"}[30m])) > 0)"
+      - record: slo:errors:ratio_6h
+        labels: { slo: releases-work }
+        expr: "((sum(rate(remote_views_total{release=\"stable\",outcome=\"failed\"}[6h]))) or vector(0)) / (sum(rate(remote_views_total{release=\"stable\"}[6h])) > 0)"
+      - record: slo:errors:ratio_3d
+        labels: { slo: releases-work }
+        expr: "((sum(rate(remote_views_total{release=\"stable\",outcome=\"failed\"}[3d]))) or vector(0)) / (sum(rate(remote_views_total{release=\"stable\"}[3d])) > 0)"
+      - record: slo:events:rate_1h
+        labels: { slo: releases-work }
+        expr: "sum(rate(remote_views_total{release=\"stable\"}[1h]))"
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_1h{slo=\"releases-work\"} > 0.072 and slo:errors:ratio_5m{slo=\"releases-work\"} > 0.072 and slo:events:rate_1h{slo=\"releases-work\"} > 0.05"
+        for: 1m
+        labels: { severity: page, slo: releases-work, window: "1h" }
+        annotations:
+          summary: "Users get the stable micro-frontends in working order: failing 14.4 times faster than the objective of 99.5% allows"
+          description: "{{ $value | humanizePercentage }} failed over 1h."
+          runbook: docs/runbook.md#releases-fail
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_6h{slo=\"releases-work\"} > 0.03 and slo:errors:ratio_30m{slo=\"releases-work\"} > 0.03 and slo:events:rate_1h{slo=\"releases-work\"} > 0.05"
+        for: 5m
+        labels: { severity: page, slo: releases-work, window: "6h" }
+        annotations:
+          summary: "Users get the stable micro-frontends in working order: failing 6 times faster than the objective of 99.5% allows"
+          description: "{{ $value | humanizePercentage }} failed over 6h."
+          runbook: docs/runbook.md#releases-fail
+      - alert: ErrorBudgetBurns
+        expr: "slo:errors:ratio_3d{slo=\"releases-work\"} > 0.005 and slo:errors:ratio_6h{slo=\"releases-work\"} > 0.005 and slo:events:rate_1h{slo=\"releases-work\"} > 0.05"
+        for: 1h
+        labels: { severity: ticket, slo: releases-work, window: "3d" }
+        annotations:
+          summary: "Users get the stable micro-frontends in working order: failing 1 times faster than the objective of 99.5% allows"
+          description: "{{ $value | humanizePercentage }} failed over 3d."
+          runbook: docs/runbook.md#releases-fail
+  - name: causes
+    rules:
+      - alert: ReleaseRolledBack
+        expr: "increase(rollout_decisions_total{decision=\"roll back\"}[15m]) > 0"
+        labels: { severity: ticket }
+        annotations: { summary: "{{ $labels.app }}: a new release was rolled back automatically. Users are fine, the release needs a look.", runbook: docs/runbook.md#release-rolled-back }
+      - alert: RiskServiceUnavailable
+        expr: "sum(rate(risk_calls_total{outcome!=\"ok\"}[10m])) / sum(rate(risk_calls_total[10m])) > 0.2"
+        for: 10m
+        labels: { severity: ticket }
+        annotations: { summary: "Changes wait for people because the risk service does not answer.", runbook: docs/runbook.md#risk-service-unavailable }

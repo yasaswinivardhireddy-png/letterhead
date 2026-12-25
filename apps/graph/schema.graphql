@@ -1,0 +1,175 @@
+scalar DateTime
+
+type Query {
+  settings: Settings!
+}
+
+type Mutation {
+  updateProfile(input: UpdateProfile!): ChangeResult!
+  replaceAccount(input: ReplaceAccount!): ChangeResult!
+  setSchedule(input: SetSchedule!): ChangeResult!
+  confirmDetails(input: ConfirmDetails!): ChangeResult!
+}
+
+type Settings {
+  merchant: Merchant!
+  viewer: Viewer!
+  profile: Profile!
+  payouts: Payouts!
+  "Regulation in most countries asks merchants to confirm their details regularly."
+  confirmation: Confirmation!
+  "Newest first. Sensitive values never appear here."
+  activity(first: Int = 20): [Activity!]!
+}
+
+type Merchant {
+  id: ID!
+  country: String!
+  currency: String!
+}
+
+type Viewer {
+  name: String!
+  role: Role!
+}
+
+enum Role {
+  OWNER
+  FINANCE
+  VIEWER
+}
+
+type Profile {
+  version: Int!
+  legalName: String!
+  "Set while a new legal name is checked. Until then the old one stays in use."
+  legalNameInReview: String
+  tradingName: String!
+  supportEmail: String!
+  "Which fields exist depends on the country, so a new country needs no schema change."
+  address: [FieldValue!]!
+  taxIdEnding: String!
+}
+
+type FieldValue {
+  field: String!
+  value: String!
+}
+
+type Payouts {
+  version: Int!
+  schedule: Schedule!
+  account: Account!
+}
+
+type Account {
+  holder: String!
+  ending: String!
+  status: AccountStatus!
+  "Payouts pause after a change of account, which limits the damage if someone took over the login."
+  pausedUntil: DateTime
+}
+
+enum AccountStatus {
+  ACTIVE
+  IN_REVIEW
+}
+
+enum Schedule {
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+type Confirmation {
+  dueAt: DateTime!
+  overdue: Boolean!
+}
+
+type Activity {
+  id: ID!
+  at: DateTime!
+  actor: String!
+  action: Action!
+  fields: [String!]!
+}
+
+enum Action {
+  UPDATE_PROFILE
+  REPLACE_ACCOUNT
+  SET_SCHEDULE
+  CONFIRM_DETAILS
+}
+
+input FieldInput {
+  field: String!
+  value: String!
+}
+
+input UpdateProfile {
+  "Chosen by the client and the same for every retry, so a change is never applied twice."
+  key: ID!
+  "The version the user was looking at. If somebody else saved in between, the result is a Conflict."
+  version: Int!
+  legalName: String!
+  tradingName: String!
+  supportEmail: String!
+  address: [FieldInput!]!
+  "Leave out to keep the current one."
+  taxId: String
+}
+
+input ReplaceAccount {
+  key: ID!
+  version: Int!
+  holder: String!
+  bank: [FieldInput!]!
+}
+
+input SetSchedule {
+  key: ID!
+  version: Int!
+  schedule: Schedule!
+}
+
+input ConfirmDetails {
+  key: ID!
+}
+
+"Everything that can happen is part of the type. GraphQL errors are left for failures nobody planned for."
+union ChangeResult = Saved | Rejected | Conflict | StepUpRequired | NotAllowed
+
+type Saved {
+  settings: Settings!
+  "True if the change waits for a check by the risk team."
+  inReview: Boolean!
+}
+
+type Rejected {
+  problems: [FieldProblem!]!
+}
+
+type FieldProblem {
+  field: String!
+  problem: Problem!
+}
+
+enum Problem {
+  required
+  format
+  checksum
+  tooLong
+}
+
+type Conflict {
+  settings: Settings!
+}
+
+"The user has to enter a code from the authenticator app first."
+type StepUpRequired {
+  validForMinutes: Int!
+}
+
+type NotAllowed {
+  role: Role!
+}
