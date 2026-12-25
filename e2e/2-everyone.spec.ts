@@ -79,9 +79,19 @@ async function untranslated(page: Page): Promise<string[]> {
 
 test("the page works at 320 pixels, which is 400% zoom on a laptop", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
+  // A wide font, and the distances that people may set themselves (WCAG 1.4.12). Fonts differ between systems.
+  const roomy = "* { font-family: Verdana, 'DejaVu Sans' !important; letter-spacing: .12em !important; word-spacing: .16em !important; line-height: 1.5 !important }";
   for (const [locale, path] of [["de", "profile"], ["de", "payouts"], ["ar", "payouts"], ["hi", "activity"]]) {
     await open(page, `/${locale}/settings/${path}`, "de-owner");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${locale} ${path} scrolls sideways`).toBeLessThanOrEqual(0);
+    for (const css of ["", roomy]) {
+      const tooWide = await page.evaluate((text) => {
+        const sheet = new CSSStyleSheet();
+        sheet.replaceSync(text);
+        document.adoptedStyleSheets = [sheet];
+        return document.documentElement.scrollWidth - document.documentElement.clientWidth;
+      }, css);
+      expect(tooWide, `${locale} ${path} scrolls sideways ${css && "with a wide font"}`).toBeLessThanOrEqual(0);
+    }
   }
 });
 
