@@ -21,7 +21,15 @@ Sessions count, not page views, and only the first result of each. Ten failures 
 
 ## Consequences
 
-{{ROLLOUT}}
+Simulated 5,000 times with 5% of sessions on the new release ([`simulate.ts`](../../packages/experiments/src/simulate.ts)):
+
+| The new release | goes back | goes on | after this many sessions with it (median) |
+|---|---|---|---|
+| always fails | 100% | 0% | 2 |
+| fails in 10% of sessions | 100% | 0% | 29 |
+| fails in 3% of sessions | 100% | 0% | 110 |
+| is just above the limit (1.01%) | 97.8% | 2.2% | 452 |
+| is as good as the stable one | 0.1% | 99.9% | 595 |
 
 - A release on a page with few visitors stays at 5% for long. That is honest: there is no evidence yet.
 - Failures of the network hit both versions alike and do not cause a rollback.

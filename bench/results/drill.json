@@ -1,0 +1,8 @@
+{
+  "sessionsPerSecond": 30,
+  "secondsUntilRollback": 4.4,
+  "decision": "4 of 4 views failed, stable 0 of 20",
+  "sessionsWithBrokenRelease": 6,
+  "sessionsInTotal": 313,
+  "pagesWithoutSettings": 0
+}

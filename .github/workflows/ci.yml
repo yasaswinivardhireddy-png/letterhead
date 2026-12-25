@@ -47,7 +47,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
         with: { build: "true", browser: "true" }
-      - run: CHROME_PATH=$(node -p "require('@playwright/test').chromium.executablePath()") node bench/web.ts 5 --json web.json
+      - run: CHROME_PATH=$(node -p "require('@playwright/test').chromium.executablePath()") node bench/web.ts 5 --compare --json web.json
       - run: node bench/drill.ts --json drill.json
       - run: node bench/load.ts 30 --json load.json
       - if: always()

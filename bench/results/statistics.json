@@ -1,0 +1,81 @@
+{
+  "runs": 5000,
+  "abTests": {
+    "users": 20000,
+    "looks": 200,
+    "baseline": 0.1,
+    "results": [
+      {
+        "scenario": "no effect",
+        "classicalSignificantPct": 31.6,
+        "sequentialSignificantPct": 1.7,
+        "medianUsersWhenStopped": 7100
+      },
+      {
+        "scenario": "+1 point",
+        "classicalSignificantPct": 81.2,
+        "sequentialSignificantPct": 34.8,
+        "medianUsersWhenStopped": 12300
+      },
+      {
+        "scenario": "+2 points",
+        "classicalSignificantPct": 99.8,
+        "sequentialSignificantPct": 95.8,
+        "medianUsersWhenStopped": 7900
+      }
+    ]
+  },
+  "rollouts": {
+    "canaryShare": 0.05,
+    "results": [
+      {
+        "scenario": "as good as stable",
+        "rolledBackPct": 0.1,
+        "advancedPct": 99.9,
+        "medianViewsToRollBack": 425,
+        "p95ViewsToRollBack": 1144,
+        "medianViewsToAdvance": 595
+      },
+      {
+        "scenario": "as good as stable, both noisy",
+        "rolledBackPct": 0.3,
+        "advancedPct": 99.4,
+        "medianViewsToRollBack": 167,
+        "p95ViewsToRollBack": 3389,
+        "medianViewsToAdvance": 1150
+      },
+      {
+        "scenario": "just above the limit",
+        "rolledBackPct": 97.8,
+        "advancedPct": 2.2,
+        "medianViewsToRollBack": 452,
+        "p95ViewsToRollBack": 1152,
+        "medianViewsToAdvance": 1011
+      },
+      {
+        "scenario": "fails in 3% of views",
+        "rolledBackPct": 100,
+        "advancedPct": 0,
+        "medianViewsToRollBack": 110,
+        "p95ViewsToRollBack": 285,
+        "medianViewsToAdvance": null
+      },
+      {
+        "scenario": "fails in 10% of views",
+        "rolledBackPct": 100,
+        "advancedPct": 0,
+        "medianViewsToRollBack": 29,
+        "p95ViewsToRollBack": 68,
+        "medianViewsToAdvance": null
+      },
+      {
+        "scenario": "always fails",
+        "rolledBackPct": 100,
+        "advancedPct": 0,
+        "medianViewsToRollBack": 2,
+        "p95ViewsToRollBack": 3,
+        "medianViewsToAdvance": null
+      }
+    ]
+  }
+}
