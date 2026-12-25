@@ -43,8 +43,14 @@ flowchart LR
 
 ## Results
 
+Page speed and load were measured by [CI](https://github.com/yasaswinivardhireddy-png/letterhead/actions/workflows/ci.yml) on GitHub's machines. Every
+run shows them in its summary, and fails if a page misses a [budget](bench/budgets.json).
+
 | Question | Answer | Measured with |
 |---|---|---|
+| How fast are the pages on a mid-range phone with slow 4G (simulated)? | Main content after 0.8 seconds, blocked for 61 to 67 ms, nothing moves. Lighthouse: 100 for performance, accessibility and best practices, on all three pages tested | [`bench/web.ts`](bench/web.ts) |
+| What does it bring to render micro-frontends on the server? | The form is visible after 0.3 seconds instead of 2.2 | [`bench/web.ts --compare`](bench/web.ts) |
+| How long do answers take under load? | At 30 pages per second, 95% within 21 ms. At 60 API calls per second, 95% within 11 ms. None failed | [`bench/load.ts`](bench/load.ts) |
 | A release that cannot load goes live while 30 sessions arrive per second. Who notices? | Nobody lost the page. In 11 drills, 37 of 2,574 sessions got it and saw the stable version instead. Rolled back after 2.6 seconds (median), 4.8 at most | [`bench/drill.ts`](bench/drill.ts) |
 | How often is a healthy release rolled back by mistake? | In 0.1% of 5,000 simulated rollouts | [`simulate.ts`](packages/experiments/src/simulate.ts) |
 | How often does an A/B test announce a winner between two identical versions, if someone looks 200 times? | In 1.7% of 5,000 simulated tests. The usual test: 31.6% | [`simulate.ts`](packages/experiments/src/simulate.ts) |

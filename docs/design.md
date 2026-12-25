@@ -69,6 +69,18 @@ sessions fail; going back needs evidence that it is worse than the stable versio
 working: expand first, release, contract later. Changes of the contract between shell and micro-frontends get a new number,
 and the shell supports both until the old one is gone.
 
+## Speed
+
+The budgets are in [`bench/budgets.json`](../bench/budgets.json), and CI fails if a page misses one. What keeps the pages below them:
+
+- Micro-frontends arrive as finished HTML ([ADR 2](adr/0002-render-micro-frontends-on-the-server.md)), and hydrate in a
+  transition, so the page reacts to input meanwhile.
+- React and the federation runtime exist once, in the shell. This made the entry file of a micro-frontend shrink from 34 to 14 kB.
+- Formatting messages takes 0.9 kB, not 15 ([ADR 8](adr/0008-own-message-formatter.md)).
+
+These are laboratory values. What counts is the objective `fast-for-users`: browsers report how long the main content took, and
+at least 90% of visits should see it within 2.5 seconds.
+
 ## Security
 
 - **Browser:** scripts run only with the page's nonce, no `unsafe-inline` or `unsafe-eval`. Every micro-frontend file is

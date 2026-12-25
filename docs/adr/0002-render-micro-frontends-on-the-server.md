@@ -19,7 +19,8 @@ shell's process: this is our own reviewed code, and a separate process would cos
 
 ## Consequences
 
-- The form is readable as soon as the HTML arrives.
+- The form is readable as soon as the HTML arrives: after 0.3 seconds instead of 2.2 on a mid-range phone with slow 4G,
+  simulated ([`bench/web.ts --compare`](../../bench/web.ts), measured in CI).
 - A crash in a micro-frontend cannot take down the frame, and the HTML stays readable if no JavaScript works at all.
 - Server and browser must render the same. The tests fail on any hydration warning, in all four languages.
 - An endless loop in a micro-frontend would block a shell process. Reviews and the 5% stage are the protection against that.
